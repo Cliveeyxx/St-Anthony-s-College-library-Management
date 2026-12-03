@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>St. Anthony's College — Library Circulation Desk</title>
+    <style>
+       
+        @font-face {
+            font-family: 'Fraunces';
+            src: local('Fraunces'), local('Georgia'), local('Times New Roman');
+            font-weight: 600 700;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: local('Plus Jakarta Sans'), local('Segoe UI'), local('Roboto'), local('Helvetica Neue'), local('Arial');
+            font-weight: 400 700;
+            font-style: normal;
+        }
+
+        :root {
+            --maroon-950: #2b060e;
+            --maroon-900: #460b18;
+            --maroon-800: #5e1122;
+            --maroon-700: #78172c;
+            --maroon-600: #911f38;
+            --maroon-100: #f9e6eb;
+            --maroon-50: #fdf4f6;
+
+            --gold-500: #c99214;
+            --gold-400: #e0ad2b;
+            --gold-300: #f2c94c;
+            --gold-200: #fae293;
+            --gold-100: #fdf5d7;
+
+            --bg-cream: #faf7f0;
+            --bg-card: rgba(255, 255, 255, 0.96);
+            --ink-900: #1e1718;
+            --ink-700: #47383b;
+            --ink-600: #5c494d;
+            --ink-500: #786267;
+            --ink-400: #968085;
+            --border-stone: #e6ddd8;
+            --border-subtle: #f1eae6;
+
+            --emerald-700: #15654b;
+            --emerald-600: #197a5b;
+            --emerald-100: #dcf5ec;
+            --rose-700: #9f1239;
+            --rose-600: #be123c;
+            --rose-100: #ffe4e6;
+            --amber-800: #7c4a03;
+            --amber-100: #fef0c7;
+
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+            --radius-xl: 1rem;
+            --radius-2xl: 1.25rem;
+            --shadow-sm: 0 1px 3px rgba(43, 6, 14, 0.06), 0 1px 2px rgba(43, 6, 14, 0.04);
+            --shadow-md: 0 8px 20px -6px rgba(43, 6, 14, 0.1), 0 2px 6px -2px rgba(43, 6, 14, 0.05);
+            --shadow-lg: 0 14px 30px -8px rgba(43, 6, 14, 0.22);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--ink-900);
+            min-height: 100vh;
+            line-height: 1.5;
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(#d8c8b8 0.7px, transparent 0.7px);
+            background-size: 20px 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::selection {
+            background-color: var(--gold-300);
+            color: var(--maroon-950);
+        }
+
+       
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(24px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(0.85); }
+        }
+
+        .toast-enter {
+            animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .row-enter {
+            animation: fadeSlideUp 0.25s ease-out forwards;
+        }
+
+       
+        #toastContainer {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.25rem;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            gap: 0.625rem;
+            max-width: 24rem;
+            width: calc(100% - 2.5rem);
+            pointer-events: none;
+        }
+
+        .toast-card {
+            pointer-events: auto;
+            padding: 1rem;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(242, 201, 76, 0.3);
+            background-color: rgba(43, 6, 14, 0.96);
+            color: #fff8ea;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .toast-card--error {
+            background-color: rgba(127, 13, 35, 0.96);
+            border-color: rgba(254, 205, 211, 0.35);
+            color: #fff1f2;
+        }
+
+        .toast-icon {
+            font-size: 1.125rem;
+            line-height: 1;
+            margin-top: 0.125rem;
+        }
+
+        .toast-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toast-title {
+            margin: 0;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--gold-300);
+        }
+
+        .toast-card--error .toast-title {
+            color: #fecdd3;
+        }
+
+        .toast-subtitle {
+            margin: 0.25rem 0 0;
+            font-size: 0.875rem;
+            line-height: 1.35;
+            color: #f8eedc;
+        }
+
+       
+        .site-header {
+            background: linear-gradient(135deg, var(--maroon-950) 0%, var(--maroon-800) 55%, var(--maroon-900) 100%);
+            color: #fff8ea;
+            border-bottom: 4px solid var(--gold-400);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header-inner {
+            max-width: 80rem;
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .header-inner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .brand-lockup {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .brand-logo {
+            width: 3.25rem;
+            height: 3.25rem;
+            border-radius: var(--radius-xl);
+            background-color: rgba(242, 201, 76, 0.16);
+            border: 1px solid rgba(242, 201, 76, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.2);
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .eyebrow-row {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            flex-wrap: wrap;
+        }
+
+        .eyebrow-text {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--gold-300);
+        }
+
+        .live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: rgba(43, 6, 14, 0.65);
+            color: var(--gold-200);
+            padding: 0.15rem 0.625rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(242, 201, 76, 0.35);
+        }
+
+        .live-dot {
+            width: 0.375rem;
+            height: 0.375rem;
+            border-radius: 9999px;
+            background-color: var(--gold-300);
+            animation: pulseDot 2s infinite ease-in-out;
+        }
+
+        .site-title {
+            font-family: var(--font-serif);
+            font-size: 1.875rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin: 0.2rem 0 0;
+            line-height: 1.15;
+        }
+
+        @media (min-width: 768px) {
+            .site-title {
+                font-size: 2.35rem;
+            }
+        }
+
+        .site-subtitle {
+            color: rgba(255, 244, 214, 0.85);
+            font-size: 0.875rem;
+            margin: 0.3rem 0 0;
+                font-style: italic;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            align-self: flex-start;
+        }
+
+        @media (min-width: 768px) {
+            .header-actions {
+                align-self: center;
+            }
+        }
+
+        .date-box {
+            display: none;
+            text-align: right;
+            margin-right: 0.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .date-box {
+                display: block;
+            }
+        }
+
+        .date-label {
+            margin: 0;
+            font-size: 0.6875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--gold-200);
+        }
+
+        .date-value {
+            margin: 0.1rem 0 0;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .btn-reset {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(242, 201, 76, 0.4);
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.625rem 0.9rem;
+            border-radius: var(--radius-xl);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-reset:hover {
+            background-color: var(--rose-600);
+            border-color: #fda4af;
+        }
+
+       
+        .main-container {
+            max-width: 80rem;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+       
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (min-width: 640px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            padding: 1.25rem;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-stone);
+            border-top: 3px solid var(--maroon-700);
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .stat-card--gold {
+            border-top-color: var(--gold-500);
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .stat-label {
+            margin: 0;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--ink-500);
+        }
+
+        .stat-value {
+            font-family: var(--font-serif);
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin: 0.25rem 0 0;
+            line-height: 1.1;
+            color: var(--ink-900);
+        }
+
+        .stat-value--maroon { color: var(--maroon-700); }
+        .stat-value--gold { color: #9a6b06; }
+        .stat-value--emerald { color: var(--emerald-700); }
+
+        .stat-sub {
+            margin: 0.3rem 0 0;
+            font-size: 0.75rem;
+            color: var(--ink-500);
+        }
+
+        .stat-badge-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+
+        .icon-gold { background-color: var(--gold-100); color: #8c6005; }
+        .icon-maroon { background-color: var(--maroon-100); color: var(--maroon-700); }
+        .icon-emerald { background-color: var(--emerald-100); color: var(--emerald-700); }
+
+       
+        .forms-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 1024px) {
+            .forms-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .checkout-panel {
+            background: linear-gradient(180deg, var(--maroon-800) 0%, var(--maroon-950) 100%);
+            color: #ffffff;
+            padding: 1.5rem;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(242, 201, 76, 0.35);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .card-panel .panel-header {
+            border-bottom-color: var(--border-subtle);
+        }
+
+        .panel-title {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-panel .panel-title {
+            color: var(--ink-900);
+        }
+
+        .chip-gold {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            background-color: rgba(242, 201, 76, 0.2);
+            color: var(--gold-200);
+            border: 1px solid rgba(242, 201, 76, 0.35);
+            padding: 0.15rem 0.625rem;
+            border-radius: 9999px;
+        }
+
+        .panel-meta {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--ink-400);
+        }
+
+        .card-panel {
+            background-color: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-stone);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.875rem;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.3rem;
+        }
+
+        .checkout-panel .field-label {
+            color: var(--gold-200);
+        }
+
+        .card-panel .field-label {
+            color: var(--ink-700);
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 0.625rem 0.75rem;
+            font-family: var(--font-sans);
+            font-size: 0.875rem;
+            border-radius: var(--radius-xl);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .checkout-panel .input-control {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(242, 201, 76, 0.35);
+            color: #ffffff;
+        }
+
+        .checkout-panel .input-control::placeholder {
+            color: rgba(255, 244, 214, 0.58);
+        }
+
+        .checkout-panel .input-control option {
+            background-color: #ffffff;
+            color: var(--ink-900);
+        }
+
+        .checkout-panel .input-control:focus {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-color: var(--gold-300);
+            box-shadow: 0 0 0 3px rgba(242, 201, 76, 0.25);
+        }
+
+        .book-picker-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .card-panel .input-control {
+            background-color: #faf7f2;
+            border: 1px solid var(--border-stone);
+            color: var(--ink-900);
+        }
+
+        .card-panel .input-control:focus {
+            background-color: #ffffff;
+            border-color: var(--maroon-700);
+            box-shadow: 0 0 0 3px rgba(120, 23, 44, 0.14);
+        }
+
+        .row-split {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .row-term-split {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .row-term-split.has-custom {
+            grid-template-columns: 3fr 2fr;
+        }
+
+        .due-preview {
+            font-size: 0.75rem;
+            color: var(--gold-200);
+            margin: 0.35rem 0 0;
+        }
+
+        .btn-gold-submit {
+            width: 100%;
+            margin-top: 0.35rem;
+            background: linear-gradient(180deg, var(--gold-300) 0%, var(--gold-400) 100%);
+            color: var(--maroon-950);
+            font-family: var(--font-sans);
+            font-weight: 700;
+            font-size: 0.875rem;
+            padding: 0.65rem 1rem;
+            border: 1px solid var(--gold-500);
+            border-radius: var(--radius-xl);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: filter 0.15s ease, transform 0.15s ease;
+        }
+
+        .btn-gold-submit:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+        }
+
+        .btn-maroon-submit {
+            width: 100%;
+            background-color: var(--maroon-800);
+            color: #ffffff;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 0.875rem;
+            padding: 0.65rem 1rem;
+            border: none;
+            border-radius: var(--radius-xl);
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-maroon-submit:hover {
+            background-color: var(--maroon-700);
+        }
+
+        .btn-gold-outline-submit {
+            width: 100%;
+            background-color: var(--maroon-950);
+            color: var(--gold-200);
+            border: 1px solid var(--gold-500);
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 0.875rem;
+            padding: 0.65rem 1rem;
+            border-radius: var(--radius-xl);
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-gold-outline-submit:hover {
+            background-color: var(--maroon-800);
+            color: #ffffff;
+        }
+
+        .checkout-note {
+            font-size: 0.6875rem;
+            color: rgba(255, 244, 214, 0.72);
+            margin: 1rem 0 0;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+       
+        .split-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 1024px) {
+            .split-section {
+                grid-template-columns: repeat(12, 1fr);
+            }
+            .loans-col {
+                grid-column: span 7 / span 7;
+            }
+            .members-col {
+                grid-column: span 5 / span 5;
+            }
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.875rem;
+        }
+
+        .members-search-wrap {
+            margin-bottom: 0.75rem;
+        }
+
+        .members-search-input {
+            width: 100%;
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--ink-900);
+            margin: 0;
+        }
+
+        .catalog-title {
+            font-size: 1.5rem;
+        }
+
+        .section-sub {
+            font-size: 0.75rem;
+            color: var(--ink-500);
+            margin: 0.15rem 0 0;
+        }
+
+        .pill-amber {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background-color: var(--gold-100);
+            color: var(--amber-800);
+            border: 1px solid var(--gold-300);
+            white-space: nowrap;
+        }
+
+        .pill-maroon {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background-color: var(--maroon-100);
+            color: var(--maroon-800);
+            border: 1px solid #e6bcc6;
+            white-space: nowrap;
+        }
+
+       
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        table.data-table thead tr {
+            border-bottom: 1px solid var(--border-stone);
+            color: var(--ink-400);
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        table.data-table th {
+            padding: 0.75rem 0.5rem;
+        }
+
+        .catalog-card table.data-table th {
+            padding: 0.875rem 0.75rem;
+        }
+
+        table.data-table tbody {
+            font-size: 0.875rem;
+        }
+
+        table.data-table tbody tr {
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background-color 0.15s ease;
+        }
+
+        table.data-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        table.data-table tbody tr:hover {
+            background-color: #fdf9f2;
+        }
+
+        table.data-table td {
+            padding: 0.875rem 0.5rem;
+            vertical-align: middle;
+        }
+
+        .catalog-card table.data-table td {
+            padding: 0.875rem 0.75rem;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .nowrap {
+            white-space: nowrap;
+        }
+
+        .mono-id {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.75rem;
+            color: var(--ink-400);
+        }
+
+        .item-primary {
+            font-weight: 600;
+            color: var(--ink-900);
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .item-secondary {
+            font-size: 0.75rem;
+            color: var(--ink-500);
+            margin: 0.15rem 0 0;
+        }
+
+        .empty-cell {
+            padding: 2.5rem 1rem !important;
+            text-align: center;
+            color: var(--ink-400);
+        }
+
+        .empty-emoji {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .empty-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--ink-600);
+            margin: 0;
+        }
+
+        .empty-sub {
+            font-size: 0.75rem;
+            margin: 0.2rem 0 0;
+        }
+
+       
+        .badge-overdue {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 9999px;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            background-color: var(--rose-100);
+            color: var(--rose-700);
+        }
+
+        .badge-due {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 9999px;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            background-color: var(--amber-100);
+            color: var(--amber-800);
+        }
+
+        .badge-avail {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: var(--emerald-100);
+            color: var(--emerald-700);
+        }
+
+        .dot-avail {
+            width: 0.375rem;
+            height: 0.375rem;
+            border-radius: 9999px;
+            background-color: var(--emerald-600);
+        }
+
+        .badge-out {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: var(--rose-100);
+            color: var(--rose-700);
+        }
+
+        .dot-out {
+            width: 0.375rem;
+            height: 0.375rem;
+            border-radius: 9999px;
+            background-color: var(--rose-600);
+        }
+
+        .badge-loans-active {
+            display: inline-block;
+            padding: 0.15rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: var(--gold-100);
+            color: var(--amber-800);
+        }
+
+        .badge-loans-zero {
+            display: inline-block;
+            padding: 0.15rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: #f3efec;
+            color: var(--ink-600);
+        }
+
+     
+        .reader-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+        }
+
+        .reader-avatar {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 9999px;
+            background-color: var(--maroon-100);
+            color: var(--maroon-800);
+            border: 1px solid #e2b4bf;
+            font-weight: 700;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .reader-info {
+            min-width: 0;
+        }
+
+        .reader-name {
+            font-weight: 600;
+            color: var(--ink-900);
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .reader-email {
+            font-size: 0.75rem;
+            color: var(--ink-500);
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+     
+        .btn-return {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+            background-color: var(--maroon-50);
+            color: var(--maroon-800);
+            border: 1px solid #e3b8c2;
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-return:hover {
+            background-color: var(--maroon-800);
+            color: #ffffff;
+        }
+
+        .btn-remove-text {
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--ink-400);
+            background: transparent;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .btn-remove-text:hover {
+            color: var(--rose-600);
+            background-color: #fff1f2;
+        }
+
+        .btn-borrow-row {
+            padding: 0.25rem 0.625rem;
+            border-radius: 0.5rem;
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: var(--gold-100);
+            color: var(--maroon-900);
+            border: 1px solid var(--gold-300);
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-borrow-row:hover:not(:disabled) {
+            background-color: var(--gold-400);
+            color: var(--maroon-950);
+        }
+
+        .btn-borrow-row:disabled {
+            background-color: #f3efec;
+            color: #c4b5b8;
+            border-color: #e8e2de;
+            cursor: not-allowed;
+        }
+
+        .btn-delete-icon {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            color: var(--ink-400);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .btn-delete-icon:hover {
+            color: var(--rose-600);
+            background-color: #fff1f2;
+        }
+
+       
+        .catalog-card {
+            background-color: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-stone);
+        }
+
+        .catalog-toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        @media (min-width: 768px) {
+            .catalog-toolbar {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .catalog-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        @media (min-width: 640px) {
+            .catalog-controls {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+
+        .filter-group {
+            display: inline-flex;
+            border-radius: var(--radius-xl);
+            background-color: #f3ede6;
+            padding: 0.25rem;
+            border: 1px solid var(--border-stone);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .filter-btn {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.625rem;
+            border: none;
+            background: transparent;
+            color: var(--ink-600);
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .filter-btn:hover {
+            color: var(--ink-900);
+        }
+
+        .filter-btn.is-active {
+            background-color: #ffffff;
+            color: var(--maroon-900);
+            box-shadow: 0 1px 2px rgba(43, 6, 14, 0.08);
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            color: var(--ink-400);
+            font-size: 0.875rem;
+            pointer-events: none;
+        }
+
+        .search-input {
+            padding: 0.5rem 1rem 0.5rem 2.25rem;
+            font-family: var(--font-sans);
+            font-size: 0.875rem;
+            background-color: #faf7f2;
+            border: 1px solid var(--border-stone);
+            border-radius: var(--radius-xl);
+            color: var(--ink-900);
+            outline: none;
+            width: 100%;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        @media (min-width: 640px) {
+            .search-input {
+                width: 16rem;
+            }
+        }
+
+        .search-input:focus {
+            background-color: #ffffff;
+            border-color: var(--maroon-700);
+            box-shadow: 0 0 0 3px rgba(120, 23, 44, 0.14);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toastContainer"></div>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand-lockup">
+                <div class="brand-logo">
+                    <img src="unnamed.png" alt="Library Logo" onerror="this.style.display='none'; this.parentElement.textContent='🏛️';">
+                </div>
+                <div>
+                    <div class="eyebrow-row">
+                        <span class="eyebrow-text">Circulation &amp; Catalog Desk</span>
+                        <span class="live-pill">
+                            <span class="live-dot"></span> Live System
+                        </span>
+                    </div>
+                    <h1 class="site-title">St. Anthony’s College Library</h1>
+                    <p class="site-subtitle">
+                        "SPIRITUALIS, PROSPERUS, ET AD SERVIENDUM DEVOTUS SUM."
+                    </p>
+                </div>
+            </div>
+
+           <div class="header-actions">
+    <div class="date-box">
+        <p class="date-label">Today's Date & Time</p>
+        <p id="headerDate" class="date-value"></p>
+        <p id="headerTime" class="date-time"></p>
+    </div>
+    <button type="button" onclick="resetData()" class="btn-reset">
+        <span>↺</span> Reset Archive
+    </button>
+</div>
+    </header>
+
+    <main class="main-container">
+
+       
+        <section class="stats-grid">
+            <div class="stat-card stat-card--gold">
+                <div class="stat-top">
+                    <div>
+                        <p class="stat-label">Total Volumes</p>
+                        <h2 id="statTotalBooks" class="stat-value">0</h2>
+                        <p id="statUniqueTitles" class="stat-sub">0 unique titles</p>
+                    </div>
+                    <div class="stat-badge-icon icon-gold">📚</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div>
+                        <p class="stat-label">Available on Shelf</p>
+                        <h2 id="statAvailable" class="stat-value stat-value--emerald">0</h2>
+                        <p id="statUtilization" class="stat-sub">100% ready for loan</p>
+                    </div>
+                    <div class="stat-badge-icon icon-emerald">✨</div>
+                </div>
+            </div>
+
+            <div class="stat-card stat-card--gold">
+                <div class="stat-top">
+                    <div>
+                        <p class="stat-label">Active Loans</p>
+                        <h2 id="statActiveCheckouts" class="stat-value stat-value--gold">0</h2>
+                        <p class="stat-sub">7, 14, 21 &amp; 30-day terms</p>
+                    </div>
+                    <div class="stat-badge-icon icon-gold">🔖</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div>
+                        <p class="stat-label">Registered Readers</p>
+                        <h2 id="statTotalMembers" class="stat-value stat-value--maroon">0</h2>
+                        <p class="stat-sub">Active library cardholders</p>
+                    </div>
+                    <div class="stat-badge-icon icon-maroon">🎓</div>
+                </div>
+            </div>
+        </section>
+
+     
+        <section class="forms-grid">
+
+           
+            <div class="checkout-panel">
+                <div>
+                    <div class="panel-header">
+                        <h2 class="panel-title"><span>🔖</span> Quick Checkout</h2>
+                        <span id="checkoutTermChip" class="chip-gold">14-Day Loan</span>
+                    </div>
+                    <form id="borrowForm" class="form-stack">
+                        <div>
+                            <label class="field-label" for="borrowBookSearch">Select Book</label>
+                            <div class="book-picker-stack">
+                                <input
+                                    type="text"
+                                    id="borrowBookSearch"
+                                    oninput="updateUI()"
+                                    placeholder="🔍 Type title, author, or #ID..."
+                                    class="input-control"
+                                >
+                                <select id="borrowBookSelect" required class="input-control">
+                                    <option value="">-- Choose Available Book --</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="field-label" for="borrowMemberSelect">Select Reader</label>
+                            <select id="borrowMemberSelect" required class="input-control">
+                                <option value="">-- Choose Library Member --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="borrowTermSelect">Due Period</label>
+                            <div id="termRow" class="row-term-split">
+                                <select id="borrowTermSelect" onchange="handleTermChange()" class="input-control">
+                                    <option value="7">7 Days (1 Week — Reserve / High Demand)</option>
+                                    <option value="14" selected>14 Days (2 Weeks — Standard Loan)</option>
+                                    <option value="21">21 Days (3 Weeks — Extended)</option>
+                                    <option value="30">30 Days (1 Month — Faculty / Thesis)</option>
+                                    <option value="custom">Custom Days...</option>
+                                </select>
+                                <input
+                                    type="number"
+                                    id="customDaysInput"
+                                    min="1"
+                                    max="365"
+                                    value="10"
+                                    placeholder="Days"
+                                    oninput="updateDuePreview()"
+                                    class="input-control"
+                                    style="display: none;"
+                                >
+                            </div>
+                            <p id="duePreviewText" class="due-preview"></p>
+                        </div>
+                        <button type="submit" class="btn-gold-submit">
+                            <span>Issue Book Stamp</span> <span>→</span>
+                        </button>
+                    </form>
+                </div>
+                <p class="checkout-note">
+                    Automatically deducts shelf inventory and calculates the due date from today.
+                </p>
+            </div>
+
+         
+            <div class="card-panel">
+                <div>
+                    <div class="panel-header">
+                        <h2 class="panel-title"><span>📖</span> Catalog New Title</h2>
+                        <span class="panel-meta">Inventory</span>
+                    </div>
+                    <form id="bookForm" class="form-stack">
+                        <div>
+                            <label class="field-label" for="bookTitle">Book Title</label>
+                            <input type="text" id="bookTitle" placeholder="e.g. Introduction to Algorithms" required class="input-control">
+                        </div>
+                        <div class="row-split">
+                            <div>
+                                <label class="field-label" for="bookAuthor">Author(s)</label>
+                                <input type="text" id="bookAuthor" placeholder="e.g. Thomas H. Cormen" required class="input-control">
+                            </div>
+                            <div>
+                                <label class="field-label" for="bookCopies">Copies</label>
+                                <input type="number" id="bookCopies" value="1" min="1" max="99" required class="input-control">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-maroon-submit">
+                            + Add to Collection
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+         
+            <div class="card-panel">
+                <div>
+                    <div class="panel-header">
+                        <h2 class="panel-title"><span>🪪</span> Issue Reader Pass</h2>
+                        <span class="panel-meta">Membership</span>
+                    </div>
+                    <form id="memberForm" class="form-stack">
+                        <div>
+                            <label class="field-label" for="memberName">Full Name</label>
+                            <input type="text" id="memberName" placeholder="e.g. Clara Oswald" required class="input-control">
+                        </div>
+                        <div>
+                            <labpel class="field-label" for="memberEmail">Campus / Personal Email</label>
+                            <input type="email" id="memberEmail" placeholder="clara@sac.edu.ph" required class="input-control">
+                        </div>
+                        <button type="submit" class="btn-gold-outline-submit">
+                            + Register Cardholder
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+       
+        <section class="split-section">
+
+           
+            <div class="loans-col card-panel">
+                <div>
+                    <div class="section-head">
+                        <div>
+                            <h2 class="section-title">Active Checkouts</h2>
+                            <p class="section-sub">Books currently out on loan with readers</p>
+                        </div>
+                        <span id="activeLoanPill" class="pill-amber">0 Checked Out</span>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Slip</th>
+                                    <th>Book &amp; Borrower</th>
+                                    <th>Due Status</th>
+                                    <th class="text-right">Check In</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+         
+            <div class="members-col card-panel">
+                <div>
+                    <div class="section-head">
+                        <div>
+                            <h2 class="section-title">Library Members</h2>
+                            <p class="section-sub">Registered students &amp; faculty</p>
+                        </div>
+                        <span id="memberCountPill" class="pill-maroon">0 Readers</span>
+                    </div>
+
+                    <div class="members-search-wrap">
+                        <div class="search-box">
+                            <span class="search-icon">🔍</span>
+                            <input
+                                type="text"
+                                id="memberSearch"
+                                oninput="updateUI()"
+                                placeholder="Search name, email, or ID..."
+                                class="search-input members-search-input"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Reader</th>
+                                    <th>Loans</th>
+                                    <th class="text-right">Manage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="membersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+       
+        <section class="catalog-card">
+            <div class="catalog-toolbar">
+                <div>
+                    <h2 class="section-title catalog-title">Library Catalog Archive</h2>
+                    <p class="section-sub">Search by book title, author name, or accession number</p>
+                </div>
+
+                <div class="catalog-controls">
+                    <div class="filter-group">
+                        <button type="button" onclick="setCatalogFilter('all')" id="filterAll" class="filter-btn is-active">All</button>
+                        <button type="button" onclick="setCatalogFilter('available')" id="filterAvailable" class="filter-btn">Available</button>
+                        <button type="button" onclick="setCatalogFilter('checkedout')" id="filterCheckedOut" class="filter-btn">Out on Loan</button>
+                    </div>
+
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="catalogSearch" oninput="updateUI()" placeholder="Filter books or authors..." class="search-input">
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Accession #</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Shelf Status</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="catalogTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const INITIAL_BOOKS = [
+            { id: 57720, title: "Chemistry", author: "Julia Burdge", total: 1, available: 1 },
+            { id: 57673, title: "Understanding Business", author: "William G. Nickels et al.", total: 1, available: 1 },
+            { id: 57675, title: "Statistics : Unlocking the Power of Data", author: "Robin H. Lock et al.", total: 1, available: 1 },
+            { id: 57674, title: "The Economy Today", author: "Bradley R. Schiller", total: 1, available: 1 },
+            { id: 57680, title: "Calculus", author: "Deborah Hughes-Hallett et al.", total: 1, available: 1 },
+            { id: 57679, title: "Vertebrates : Comparative Anatomy, Function, Evolution", author: "Kenneth V. Kardong", total: 1, available: 1 },
+            { id: 57686, title: "Database Systems : Design, Implementation, and Management", author: "Carlos Coronel, Steven Morris", total: 1, available: 1 },
+            { id: 57684, title: "Human Anatomy", author: "Kenneth S. Saladin", total: 1, available: 1 },
+            { id: 57697, title: "Nursing : A Concept-Based Approach to Learning (Vol. 1-3)", author: "Barbara Calahan et al.", total: 3, available: 3 },
+            { id: 57702, title: "Operations Management", author: "Gérard Cachon, Christian Terwiesch", total: 1, available: 1 },
+            { id: 57685, title: "Audit and Assurance", author: "Philomena Leung et al.", total: 1, available: 1 },
+            { id: 57695, title: "Common Places : Integrated Reading and Writing", author: "Lisa Hoeffner, Kent Hoeffner", total: 1, available: 1 },
+            { id: 57681, title: "Survey of Operating Systems", author: "Jane Holcombe, Charles Holcombe", total: 1, available: 1 },
+            { id: 57678, title: "Integrated Principles of Zoology", author: "Cleveland P. Hickman, Jr. et al.", total: 1, available: 1 },
+            { id: 57682, title: "Professional Cooking", author: "Wayne Gisslen", total: 1, available: 1 },
+            { id: 57677, title: "The Art of Leadership", author: "George Manning, Kent Curtis", total: 1, available: 1 },
+            { id: 57676, title: "Natural Disasters", author: "Patrick L. Abbott", total: 1, available: 1 },
+            { id: 57683, title: "Mader’s Understanding Human Anatomy and Physiology", author: "Susannah Nelson Longenbaker", total: 1, available: 1 },
+            { id: 57687, title: "Intermediate Accounting : Reporting and Analysis", author: "James M. Wahlen et al.", total: 1, available: 1 },
+            { id: 57689, title: "Managerial Accounting : Creating Value in a Dynamic Business Environment", author: "Ronald W. Hilton, David E. Platt", total: 1, available: 1 },
+            { id: 57688, title: "Fundamental Financial Accounting Concepts", author: "Thomas P. Edmonds et al.", total: 1, available: 1 },
+            { id: 57692, title: "Cognition", author: "Thomas A. Farmer, Margaret W. Matlin", total: 1, available: 1 },
+            { id: 57691, title: "Professional Baking", author: "Wayne Gisslen", total: 1, available: 1 },
+            { id: 57690, title: "Essentials of Life-Span Development", author: "John W. Santrock", total: 1, available: 1 },
+            { id: 57693, title: "Sears and Zemansky’s College Physics", author: "Hugh D. Young, Philip W. Adams", total: 1, available: 1 },
+            { id: 57700, title: "M : Marketing", author: "Dhruv Grewal, Michael Levy", total: 1, available: 1 },
+            { id: 57701, title: "Microbiology Fundamentals : A Clinical Approach", author: "Marjorie Kelly Cowan et al.", total: 1, available: 1 },
+            { id: 57719, title: "Principles of Environmental Science", author: "William P. Cunningham, Mary Ann Cunningham", total: 1, available: 1 },
+            { id: 57718, title: "Physical Geology", author: "Charles C. Plummer et al.", total: 1, available: 1 },
+            { id: 57716, title: "Microbiology : Principles and Explorations", author: "Jacquelyn G. Black, Laura J. Black", total: 1, available: 1 },
+            { id: 57715, title: "Biology : The Essentials", author: "Mariëlle Hoefnagels", total: 1, available: 1 },
+            { id: 57714, title: "Managerial Accounting", author: "James Jiambalvo", total: 1, available: 1 },
+            { id: 57713, title: "Principles of Genetics", author: "D. Peter Snustad, Michael J. Simmons", total: 1, available: 1 },
+            { id: 57712, title: "Pathophysiology of Disease", author: "Gary D. Hammer, Stephen J. McPhee", total: 1, available: 1 },
+            { id: 57711, title: "Foundations of Business", author: "William M. Pride et al.", total: 1, available: 1 },
+            { id: 57710, title: "Fundamentals of Management", author: "Ricky W. Griffin", total: 1, available: 1 },
+            { id: 57709, title: "Auditing and Assurance Services", author: "Timothy J. Louwers et al.", total: 1, available: 1 },
+            { id: 57708, title: "Managerial Accounting", author: "Stacey Whitecotton et al.", total: 1, available: 1 },
+            { id: 57707, title: "Food and Beverage Cost Control", author: "Lea R. Dopson, David K. Hayes", total: 1, available: 1 },
+            { id: 57705, title: "The Earth and Its Peoples : A Global History", author: "Richard W. Bulliet et al.", total: 2, available: 2 },
+            { id: 57703, title: "Organic Chemistry", author: "Janice Gorzynski Smith", total: 2, available: 2 }
+        ];
+
+        const INITIAL_MEMBERS = [
+            { id: 1, name: "Alice Smith", email: "alice@example.com" },
+            { id: 2, name: "Bob Jones", email: "bob@example.com" }
+        ];
+
+        function cloneInitial(data) {
+            return JSON.parse(JSON.stringify(data));
+        }
+
+        let books = JSON.parse(localStorage.getItem('lib_books')) || cloneInitial(INITIAL_BOOKS);
+        let members = JSON.parse(localStorage.getItem('lib_members')) || cloneInitial(INITIAL_MEMBERS);
+        let transactions = JSON.parse(localStorage.getItem('lib_transactions')) || [];
+        let catalogFilter = 'all';
+
+        document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+        });
+
+        function saveData() {
+            localStorage.setItem('lib_books', JSON.stringify(books));
+            localStorage.setItem('lib_members', JSON.stringify(members));
+            localStorage.setItem('lib_transactions', JSON.stringify(transactions));
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function getNextId(items, fallbackStart) {
+            if (!items.length) return fallbackStart;
+            return Math.max(...items.map(i => i.id)) + 1;
+        }
+
+        function getInitials(name) {
+            const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+            if (!parts.length) return '??';
+            return parts.map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        }
+
+       function formatIsoDate(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function updateHeaderDateTime() {
+    const now = new Date();
+    const dateEl = document.getElementById("headerDate");
+    const timeEl = document.getElementById("headerTime");
+
+    if (dateEl) {
+        // Uses your ISO format (e.g., 2026-12-03)
+        dateEl.textContent = formatIsoDate(now);
+    }
+
+    if (timeEl) {
+        // 12-hour format with seconds (e.g., 2:55:10 PM); use hour12: false for 24-hour time
+        timeEl.textContent = now.toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true
+        });
+    }
+}
+
+// Run immediately on load, then sync every second
+updateHeaderDateTime();
+setInterval(updateHeaderDateTime, 1000);
+
+        function getSelectedLoanDays() {
+            const selectVal = document.getElementById("borrowTermSelect").value;
+            if (selectVal === "custom") {
+                const customVal = parseInt(document.getElementById("customDaysInput").value, 10);
+                return Number.isFinite(customVal) && customVal >= 1 ? customVal : 1;
+            }
+            return parseInt(selectVal, 10) || 14;
+        }
+
+        function updateDuePreview() {
+            const days = getSelectedLoanDays();
+            const due = new Date();
+            due.setDate(due.getDate() + days);
+
+            document.getElementById("checkoutTermChip").textContent = `${days}-Day Loan`;
+            document.getElementById("duePreviewText").textContent =
+                `Estimated due date: ${formatIsoDate(due)} (${days} ${days === 1 ? 'day' : 'days'})`;
+        }
+
+        function handleTermChange() {
+            const selectVal = document.getElementById("borrowTermSelect").value;
+            const customInput = document.getElementById("customDaysInput");
+            const termRow = document.getElementById("termRow");
+            const isCustom = selectVal === "custom";
+
+            customInput.style.display = isCustom ? "block" : "none";
+            termRow.classList.toggle("has-custom", isCustom);
+            if (isCustom) {
+                customInput.focus();
+            }
+            updateDuePreview();
+        }
+
+        function showToast(title, subtitle, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const isError = type === 'error';
+
+            toast.className = `toast-enter toast-card${isError ? ' toast-card--error' : ''}`;
+            toast.innerHTML = `
+                <span class="toast-icon">${isError ? '⚠️' : '✅'}</span>
+                <div class="toast-body">
+                    <p class="toast-title">${escapeHtml(title)}</p>
+                    <p class="toast-subtitle">${escapeHtml(subtitle)}</p>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(16px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3400);
+        }
+
+        function setCatalogFilter(filter) {
+            catalogFilter = filter;
+            ['all', 'available', 'checkedout'].forEach(key => {
+                const btn = document.getElementById(
+                    key === 'all' ? 'filterAll' : key === 'available' ? 'filterAvailable' : 'filterCheckedOut'
+                );
+                btn.classList.toggle('is-active', key === filter);
+            });
+            updateUI();
+        }
+
+        function quickBorrowBook(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book || book.available <= 0) {
+                showToast("Unavailable", "No copies are currently on the shelf.", "error");
+                return;
+            }
+            document.getElementById("borrowBookSearch").value = "";
+            updateUI();
+            const select = document.getElementById("borrowBookSelect");
+            select.value = String(bookId);
+            select.scrollIntoView({ behavior: "smooth", block: "center" });
+            document.getElementById("borrowMemberSelect").focus();
+        }
+
+        function returnBook(txId) {
+            const txIndex = transactions.findIndex(t => t.id === txId);
+            if (txIndex === -1) return;
+
+            const tx = transactions[txIndex];
+            const book = books.find(b => b.id === tx.bookId);
+            if (book) {
+                book.available = Math.min(book.total, book.available + 1);
+            }
+
+            transactions.splice(txIndex, 1);
+            saveData();
+            updateUI();
+            showToast("Book Checked In", `"${tx.bookTitle}" has been returned to the shelf.`);
+        }
+
+        function deleteBook(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            const activeLoan = transactions.some(t => t.bookId === bookId);
+            if (activeLoan) {
+                showToast("Cannot Remove", "Return all active loans for this title first.", "error");
+                return;
+            }
+
+            books = books.filter(b => b.id !== bookId);
+            saveData();
+            updateUI();
+            showToast("Title Removed", `"${book.title}" was removed from the catalog.`);
+        }
+
+        function deleteMember(memberId) {
+            const member = members.find(m => m.id === memberId);
+            if (!member) return;
+
+            const activeLoan = transactions.some(t => t.memberId === memberId);
+            if (activeLoan) {
+                showToast("Active Loan Found", `${member.name} must return borrowed books first.`, "error");
+                return;
+            }
+
+            members = members.filter(m => m.id !== memberId);
+            saveData();
+            updateUI();
+            showToast("Reader Removed", `${member.name}'s card has been deactivated.`);
+        }
+
+        function resetData() {
+            if (!confirm("Reset catalog, members, and active checkouts back to default archive data?")) return;
+            books = cloneInitial(INITIAL_BOOKS);
+            members = cloneInitial(INITIAL_MEMBERS);
+            transactions = [];
+            localStorage.removeItem('lib_books');
+            localStorage.removeItem('lib_members');
+            localStorage.removeItem('lib_transactions');
+            updateUI();
+            showToast("Archive Reset", "Library records restored to initial defaults.");
+        }
+
+        document.getElementById("borrowForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const bookId = Number(document.getElementById("borrowBookSelect").value);
+            const memberId = Number(document.getElementById("borrowMemberSelect").value);
+            const loanDays = getSelectedLoanDays();
+
+            const book = books.find(b => b.id === bookId);
+            const member = members.find(m => m.id === memberId);
+
+            if (!book || book.available <= 0) {
+                showToast("Checkout Failed", "Selected book is out of stock.", "error");
+                return;
+            }
+            if (!member) {
+                showToast("Checkout Failed", "Please choose a valid reader.", "error");
+                return;
+            }
+            if (!Number.isFinite(loanDays) || loanDays < 1 || loanDays > 365) {
+                showToast("Invalid Term", "Enter a loan period between 1 and 365 days.", "error");
+                return;
+            }
+
+            book.available -= 1;
+
+            const due = new Date();
+            due.setDate(due.getDate() + loanDays);
+
+            const tx = {
+                id: getNextId(transactions, 1001),
+                bookId: book.id,
+                bookTitle: book.title,
+                memberId: member.id,
+                memberName: member.name,
+                loanDays,
+                dueDate: formatIsoDate(due)
+            };
+
+            transactions.push(tx);
+            saveData();
+            this.reset();
+            document.getElementById("borrowTermSelect").value = "14";
+            handleTermChange();
+            updateUI();
+            showToast("Book Issued", `"${book.title}" loaned to ${member.name} for ${loanDays}d (Due ${tx.dueDate}).`);
+        });
+
+        document.getElementById("bookForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const title = document.getElementById("bookTitle").value.trim();
+            const author = document.getElementById("bookAuthor").value.trim();
+            const copies = Math.max(1, Number(document.getElementById("bookCopies").value) || 1);
+
+            if (!title || !author) return;
+
+            const newBook = {
+                id: getNextId(books, 57721),
+                title,
+                author,
+                total: copies,
+                available: copies
+            };
+
+            books.unshift(newBook);
+            saveData();
+            updateUI();
+            this.reset();
+            document.getElementById("bookCopies").value = "1";
+            showToast("Catalog Updated", `Added "${title}" (${copies} ${copies === 1 ? 'copy' : 'copies'}).`);
+        });
+
+        document.getElementById("memberForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const name = document.getElementById("memberName").value.trim();
+            const email = document.getElementById("memberEmail").value.trim();
+
+            if (!name || !email) return;
+
+            const newMember = {
+                id: getNextId(members, 1),
+                name,
+                email
+            };
+
+            members.push(newMember);
+            saveData();
+            updateUI();
+            this.reset();
+            showToast("Reader Registered", `Issued library pass to ${name}.`);
+        });
+
+        function updateUI() {
+            const totalCopiesCount = books.reduce((sum, b) => sum + b.total, 0);
+            const totalAvailableCount = books.reduce((sum, b) => sum + b.available, 0);
+            const availablePct = totalCopiesCount > 0 ? Math.round((totalAvailableCount / totalCopiesCount) * 100) : 0;
+
+            document.getElementById("statTotalBooks").textContent = totalCopiesCount;
+            document.getElementById("statUniqueTitles").textContent = `${books.length} unique titles`;
+            document.getElementById("statAvailable").textContent = totalAvailableCount;
+            document.getElementById("statUtilization").textContent = `${availablePct}% ready on shelf`;
+            document.getElementById("statActiveCheckouts").textContent = transactions.length;
+            document.getElementById("statTotalMembers").textContent = members.length;
+
+            document.getElementById("activeLoanPill").textContent = `${transactions.length} Checked Out`;
+
+           
+            const bookSelect = document.getElementById("borrowBookSelect");
+            const previousBookSelection = bookSelect.value;
+            const borrowBookQuery = (document.getElementById("borrowBookSearch").value || "").trim().toLowerCase();
+
+            const availableMatches = books.filter(b => {
+                if (b.available <= 0) return false;
+                if (!borrowBookQuery) return true;
+                return (
+                    String(b.id).includes(borrowBookQuery) ||
+                    b.title.toLowerCase().includes(borrowBookQuery) ||
+                    b.author.toLowerCase().includes(borrowBookQuery)
+                );
+            });
+
+            if (availableMatches.length === 0) {
+                bookSelect.innerHTML = `<option value="">-- No Matching Available Books --</option>`;
+            } else {
+                bookSelect.innerHTML = `<option value="">-- Choose Available Book (${availableMatches.length}) --</option>`;
+                availableMatches.forEach(b => {
+                    bookSelect.innerHTML += `<option value="${b.id}">[#${b.id}] ${escapeHtml(b.title)} — ${escapeHtml(b.author)} (${b.available} left)</option>`;
+                });
+            }
+
+            if (previousBookSelection && availableMatches.some(b => String(b.id) === previousBookSelection)) {
+                bookSelect.value = previousBookSelection;
+            } else if (borrowBookQuery && availableMatches.length === 1) {
+                bookSelect.value = String(availableMatches[0].id);
+            }
+
+            const memberSelect = document.getElementById("borrowMemberSelect");
+            memberSelect.innerHTML = `<option value="">-- Choose Library Member --</option>`;
+            members.forEach(m => {
+                memberSelect.innerHTML += `<option value="${m.id}">${escapeHtml(m.name)} (#${m.id})</option>`;
+            });
+
+            const txBody = document.getElementById("transactionsTableBody");
+            txBody.innerHTML = "";
+            if (transactions.length === 0) {
+                txBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="empty-cell">
+                            <div class="empty-emoji">📭</div>
+                            <p class="empty-title">All books are currently on the shelves</p>
+                            <p class="empty-sub">Use Quick Checkout to issue a book to a reader.</p>
+                        </td>
+                    </tr>`;
+            } else {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                transactions.forEach(tx => {
+                    const due = new Date(tx.dueDate + 'T00:00:00');
+                    const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+                    const termTag = tx.loanDays ? ` · ${tx.loanDays}d term` : "";
+                    const dueLabel = diffDays < 0
+                        ? `<span class="badge-overdue">Overdue by ${Math.abs(diffDays)}d</span>`
+                        : `<span class="badge-due">Due in ${diffDays}d (${escapeHtml(tx.dueDate)})</span>`;
+
+                    txBody.innerHTML += `
+                        <tr class="row-enter">
+                            <td class="mono-id">#${tx.id}</td>
+                            <td>
+                                <p class="item-primary">${escapeHtml(tx.bookTitle)}</p>
+                                <p class="item-secondary">Reader: ${escapeHtml(tx.memberName)} (#${tx.memberId})${termTag}</p>
+                            </td>
+                            <td class="nowrap">${dueLabel}</td>
+                            <td class="text-right nowrap">
+                                <button type="button" onclick="returnBook(${tx.id})" class="btn-return">Return</button>
+                            </td>
+                        </tr>`;
+                });
+            }
+
+            const memberQuery = (document.getElementById("memberSearch").value || "").trim().toLowerCase();
+            const filteredMembers = members.filter(m => {
+                if (!memberQuery) return true;
+                return (
+                    String(m.id).includes(memberQuery) ||
+                    m.name.toLowerCase().includes(memberQuery) ||
+                    m.email.toLowerCase().includes(memberQuery)
+                );
+            });
+
+            document.getElementById("memberCountPill").textContent = memberQuery
+                ? `${filteredMembers.length} of ${members.length}`
+                : `${members.length} Readers`;
+
+            const membersBody = document.getElementById("membersTableBody");
+            membersBody.innerHTML = "";
+            if (filteredMembers.length === 0) {
+                membersBody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="empty-cell">
+                            ${members.length === 0 ? 'No registered readers yet.' : 'No matching readers found.'}
+                        </td>
+                    </tr>`;
+            } else {
+                filteredMembers.forEach(m => {
+                    const loanCount = transactions.filter(t => t.memberId === m.id).length;
+                    membersBody.innerHTML += `
+                        <tr class="row-enter">
+                            <td>
+                                <div class="reader-cell">
+                                    <div class="reader-avatar">${getInitials(m.name)}</div>
+                                    <div class="reader-info">
+                                        <p class="reader-name">${escapeHtml(m.name)} <span class="mono-id">#${m.id}</span></p>
+                                        <p class="reader-email">${escapeHtml(m.email)}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="nowrap">
+                                <span class="${loanCount > 0 ? 'badge-loans-active' : 'badge-loans-zero'}">
+                                    ${loanCount} ${loanCount === 1 ? 'book' : 'books'}
+                                </span>
+                            </td>
+                            <td class="text-right nowrap">
+                                <button type="button" onclick="deleteMember(${m.id})" class="btn-remove-text" title="Remove reader">
+                                    Remove
+                                </button>
+                            </td>
+                        </tr>`;
+                });
+            }
+
+            const query = (document.getElementById("catalogSearch").value || "").trim().toLowerCase();
+            const filteredBooks = books.filter(b => {
+                const matchesQuery =
+                    !query ||
+                    String(b.id).includes(query) ||
+                    b.title.toLowerCase().includes(query) ||
+                    b.author.toLowerCase().includes(query);
+
+                if (!matchesQuery) return false;
+                if (catalogFilter === 'available') return b.available > 0;
+                if (catalogFilter === 'checkedout') return b.available < b.total;
+                return true;
+            });
+
+            const catalogBody = document.getElementById("catalogTableBody");
+            catalogBody.innerHTML = "";
+            if (filteredBooks.length === 0) {
+                catalogBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-cell">No matching titles found in the archive.</td>
+                    </tr>`;
+            } else {
+                filteredBooks.forEach(b => {
+                    const statusBadge = b.available > 0
+                        ? `<span class="badge-avail"><span class="dot-avail"></span> ${b.available} of ${b.total} available</span>`
+                        : `<span class="badge-out"><span class="dot-out"></span> All ${b.total} checked out</span>`;
+
+                    catalogBody.innerHTML += `
+                        <tr class="row-enter">
+                            <td class="mono-id">#${b.id}</td>
+                            <td class="item-primary">${escapeHtml(b.title)}</td>
+                            <td class="item-secondary">${escapeHtml(b.author)}</td>
+                            <td class="nowrap">${statusBadge}</td>
+                            <td class="text-right nowrap">
+                                <button type="button" onclick="quickBorrowBook(${b.id})" ${b.available <= 0 ? 'disabled' : ''} class="btn-borrow-row">
+                                    Borrow
+                                </button>
+                                <button type="button" onclick="deleteBook(${b.id})" class="btn-delete-icon" title="Delete title">
+                                    ✕
+                                </button>
+                            </td>
+                        </tr>`;
+                });
+            }
+
+            updateDuePreview();
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
